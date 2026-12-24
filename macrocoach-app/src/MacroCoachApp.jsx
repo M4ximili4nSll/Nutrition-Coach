@@ -23,7 +23,8 @@ import {
   query,
   where,
   getDocs,
-  deleteDoc
+  deleteDoc,
+  limit
 } from 'firebase/firestore';
 import {
   calculateInitialTDEE,
@@ -37,6 +38,7 @@ import {
 } from './calculations';
 
 export default function MacroCoachApp() {
+  const HISTORY_ENTRY_LIMIT = 365;
   const [user, setUser] = useState(null);
   const [showImprint, setShowImprint] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -100,13 +102,21 @@ export default function MacroCoachApp() {
       }
 
       // Lade Gewichtseinträge
-      const weightQuery = query(collection(db, 'weightEntries'), where('userId', '==', userId));
+      const weightQuery = query(
+        collection(db, 'weightEntries'),
+        where('userId', '==', userId),
+        limit(HISTORY_ENTRY_LIMIT)
+      );
       const weightSnapshot = await getDocs(weightQuery);
       const weights = weightSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setWeightEntries(weights);
 
       // Lade Kalorieneinträge
-      const calorieQuery = query(collection(db, 'calorieEntries'), where('userId', '==', userId));
+      const calorieQuery = query(
+        collection(db, 'calorieEntries'),
+        where('userId', '==', userId),
+        limit(HISTORY_ENTRY_LIMIT)
+      );
       const calorieSnapshot = await getDocs(calorieQuery);
       const calories = calorieSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       setCalorieEntries(calories);
